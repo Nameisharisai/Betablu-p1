@@ -4,6 +4,30 @@
 
 BetaBlu is a local-first personal agent prototype inspired by the interaction patterns of a dependable digital assistant. It replaces the disconnected chat, coding, research and billing experiment with a working, bounded agent runtime. It is an original AI-assisted rebuild. It is not OpenAI Dot, does not use Dot internals, and is not a general-purpose computer-control system.
 
+## BetaBlu v2 — architecture mind map
+
+![BetaBlu personal agent architecture](docs/architecture-mindmap.svg)
+
+The visual map separates the tested local agent core from the target product. The goal is a dependable personal assistant, not a claim about proprietary implementation of another assistant.
+
+### Voice-call architecture (planned)
+
+- Browser microphone capture with explicit Start Call, Mute and End Call controls.
+- WebRTC with a realtime speech-to-speech provider. A trusted FastAPI endpoint creates a short-lived client credential; long-lived provider keys remain server-side.
+- Voice events and transcript are linked to a conversation/run; the existing LangGraph execution and approval engine handles tool requests. Audio does not bypass policy or authorize external actions.
+- Live status, interruption/turn-taking, and a final verified outcome. Recording, retention and remote transmission require clearly communicated consent.
+- For a hosted release, implement authenticated sessions, HTTPS, request budgets and microphone permissions first.
+
+Reference: [OpenAI Realtime API guide](https://developers.openai.com/api/docs/guides/realtime) and [WebRTC guide](https://developers.openai.com/api/docs/guides/voice-webrtc). No realtime session or paid model call has been tested or implemented yet.
+
+### MCP and deployment roadmap (planned)
+
+- MCP client/gateway: configured server registry, tool discovery, exact schema validation, scoped credentials, per-tool consent, and verified receipts.
+- GitHub official MCP server and authorized Google Drive / People API integrations, with one account's access isolated from another.
+- Hosted Postgres/Redis, durable background workers and scheduler, object storage, authentication and encrypted credentials.
+- Isolated browser/code workers with strict permissions, cancellations and evidence.
+- Start with a read-only connector; add write tools only after explicit consent and reliable reconciliation.
+
 ## Start in 60 seconds
 
 Python **3.12** is the verified runtime. Create a virtual environment and install the pinned dependencies from this branch's root:
