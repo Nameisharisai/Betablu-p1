@@ -3,6 +3,7 @@
 Only the tool dispatcher changes workspace state. The model receives verified
 tool results and chooses the next action; all writes retain existing approvals.
 """
+import io
 import json
 import os
 import secrets
@@ -43,6 +44,28 @@ def tool_schema(include_memory=False):
               "parameters":{"type":"object","properties":properties,"required":sorted(keys),"additionalProperties":False}}})
     return specs
 
+class GroqSDKOpener:
+    """Use Groq's supported SDK, keeping local tool execution and bounded retries."""
+    def __init__(self,key,client=None):
+        if not key:raise ValueError("GROQ_API_KEY is required")
+        if client is None:
+            from groq import Groq
+            client=Groq(api_key=key,max_retries=0,timeout=25)
+        self.client=client
+    def open(self,req,timeout):
+        payload=json.loads(req.data)
+        if payload["model"] in {"openai/gpt-oss-120b","openai/gpt-oss-20b"}:
+            payload["reasoning_effort"]="low"
+            payload["reasoning_format"]="hidden"
+        try:
+            response=self.client.chat.completions.create(**payload)
+            return io.BytesIO(response.model_dump_json().encode())
+        except Exception as exc:
+            # Do not expose credentials, provider response bodies or request headers.
+            status=getattr(exc,"status_code",None)
+            error=urllib.error.URLError(f"Groq API request failed (HTTP {status})" if isinstance(status,int) else "Groq API request failed")
+            raise error from None
+
 class ChatBrain:
     def __init__(self,url,model,key="",opener=None):
         u=urllib.parse.urlsplit(url)
@@ -50,6 +73,10 @@ class ChatBrain:
             raise ValueError("Model and HTTPS or loopback HTTP endpoint required")
         if u.username or u.password or u.query or u.fragment:
             raise ValueError("Invalid brain endpoint")
+        if u.hostname=="api.groq.com" and opener is None:
+            if url!="https://api.groq.com/openai/v1/chat/completions":
+                raise ValueError("Use the official Groq chat-completions endpoint")
+            opener=GroqSDKOpener(key)
         self.url,self.model,self.key,self.opener=url,model,key,opener
         self.openrouter=u.hostname in {"openrouter.ai","www.openrouter.ai"}
         if self.openrouter and not (model.endswith(":free") or model=="openrouter/free"):

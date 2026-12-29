@@ -12,7 +12,7 @@ The visual map separates the tested local agent core from the target product. Th
 
 ### Release gate — phase one
 
-**Verified:** 56 automated tests, plus a real Chromium browser acceptance test of this current chat-first interface. The browser exercised the FastAPI service and LangGraph engine, approved and denied actions, checked persisted memory and tasks across reload, saved/read a document, created an unsent email draft, created/acknowledged a reminder, completed a task, calculated 121, and opened the plugin menu and mobile navigation. No JavaScript page errors or mobile horizontal overflow were observed during that test. These checks are not a guarantee of zero bugs.
+**Verified:** 57 automated tests, plus a real Chromium browser acceptance test of this current chat-first interface. The browser exercised the FastAPI service and LangGraph engine, approved and denied actions, checked persisted memory and tasks across reload, saved/read a document, created an unsent email draft, created/acknowledged a reminder, completed a task, calculated 121, and opened the plugin menu and mobile navigation. No JavaScript page errors or mobile horizontal overflow were observed during that test. These checks are not a guarantee of zero bugs.
 
 The interface has three regions: recent tasks on the left; conversation, approval cards and composer in the center; agent activity, cloud-computer placeholder and workspace on the right. External plugin controls are explicitly disabled while phase two is unimplemented.
 
@@ -114,7 +114,7 @@ Natural-language message → reasoning model → tool proposal
                        → final conversational response
 ```
 
-**OpenRouter free-only startup (preferred for this version):**
+**OpenRouter free-only startup (optional fallback):**
 
 Create an API key at [OpenRouter API keys](https://openrouter.ai/settings/keys). Do not enable billing or paste the key into chat/source. From the activated Python environment, run:
 
@@ -122,9 +122,15 @@ Create an API key at [OpenRouter API keys](https://openrouter.ai/settings/keys).
 python -m betablu.openrouter
 ```
 
-Enter the key in the hidden terminal prompt. The default is `openai/gpt-oss-20b:free`; only explicitly free OpenRouter model IDs are accepted. Routing is constrained to zero prompt, completion and per-request price with required tool parameters, and the request never includes a paid fallback. OpenRouter imposes free usage caps and may be unavailable; errors fail closed. Live tool-calling quality is still unverified without an authorized account. [Free variant docs](https://openrouter.ai/docs/guides/routing/model-variants/free).
+Enter the key in the hidden terminal prompt. The default is `openai/gpt-oss-20b:free`; only explicitly free OpenRouter model IDs are accepted. Routing is constrained to zero prompt, completion and per-request price with required tool parameters, and the request never includes a paid fallback. OpenRouter imposes free usage caps and may be unavailable; errors fail closed. Live OpenRouter responses were unavailable during provider-capacity tests; use the Groq option below. [Free variant docs](https://openrouter.ai/docs/guides/routing/model-variants/free).
 
-**Alternative free-tier experiment:** Groq's hosted OpenAI open-weight `openai/gpt-oss-20b`, if your account has free-plan access. It supports tool calling; check [model docs](https://console.groq.com/docs/model/openai/gpt-oss-20b) and [current free-plan quotas](https://console.groq.com/docs/rate-limits). There is no automatic upgrade or billing. Local Ollama with a tool-capable model and a compatible endpoint is another option; models and compute are installed separately. A paid OpenAI model can be configured later at `https://api.openai.com/v1/chat/completions`.
+**Groq startup (live-tested):** Create a dedicated key at [Groq API keys](https://console.groq.com/keys) on the Free plan. With dependencies installed, run:
+
+```sh
+python -m betablu.groq
+```
+
+Enter the key in the hidden terminal prompt (or set `GROQ_API_KEY` locally). The default model is `openai/gpt-oss-120b`; the official Groq SDK delivers requests and the local dispatcher enforces tool validation and human approval. Free quotas depend on account status; no billing upgrade or fallback is performed. [Groq model docs](https://console.groq.com/docs/model/openai/gpt-oss-120b) and [rate limits](https://console.groq.com/docs/rate-limits). A live test on 29 December 2026 returned "Hello!", invoked the calculator for 6×7, received 42, and returned the correct final response. No credential is included in the repository. Rotate any test key that was shared in a conversation.
 
 Set environment variables locally (never put keys in source or chat):
 
@@ -135,7 +141,7 @@ Set environment variables locally (never put keys in source or chat):
 
 Then start `python -m betablu`. The UI shows **AI reasoning**. Ordinary questions can receive conversational responses; actual tools are invoked only under the application policy. No credentials are included in this repository. If you use hosted inference, your message and approved or read tool results will be transmitted to that provider. A per-run budget limits calls and payload size; approval tokens and API keys are not sent in the prompt. No automatic retries of failed model requests. Each request is its own saved agent run; memory is accessible through tools, not an unbounded replay of all chats.
 
-**Verified:** provider transport contract, dynamic tool choice based on the actual previous result, rejection of unapproved tools, one-time approval/denial, persisted resume, bounded loop and FastAPI endpoint with test doubles. No real provider account or paid call was used. Live integration verification requires a separately authorized key or local model server. No claim is made about a proprietary assistant's internal model or routing.
+**Verified:** provider transport contract, dynamic tool choice based on the actual previous result, rejection of unapproved tools, one-time approval/denial, persisted resume, bounded loop and FastAPI endpoint with test doubles. A separate authorized Groq test confirmed live conversation and calculator tool use; CI uses test doubles only. No paid-plan upgrade or key was committed. No claim is made about a proprietary assistant's internal model or routing.
 
 ### Optional fixed-plan mode (legacy experimental)
 

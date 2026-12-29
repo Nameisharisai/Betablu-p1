@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from fastapi.testclient import TestClient
-from betablu.brain import BrainAgent,ChatBrain,tool_schema
+from betablu.brain import BrainAgent,ChatBrain,GroqSDKOpener,tool_schema
 from betablu.api import create_app
 
 class ScriptedBrain:
@@ -80,6 +80,24 @@ class BrainTests(unittest.TestCase):
         self.assertEqual(observed[0][2],"Bearer demo-key")
         self.assertFalse(observed[0][1]["parallel_tool_calls"])
         self.assertNotIn("demo-key",json.dumps(observed[0][1]))
+    def test_groq_sdk_preserves_tool_validation(self):
+        from unittest.mock import Mock
+        client=Mock()
+        client.chat.completions.create.return_value.model_dump_json.return_value=json.dumps(
+            {"choices":[{"finish_reason":"tool_calls","message":{"tool_calls":[{"id":"g1","type":"function","function":{"name":"calculate","arguments":json.dumps({"expression":"6*7"})}}]}}]})
+        brain=ChatBrain("https://api.groq.com/openai/v1/chat/completions","openai/gpt-oss-120b","dummy",
+                        opener=GroqSDKOpener("dummy",client))
+        result=brain.next([{"role":"user","content":"calculate 6*7"}],tool_schema())
+        self.assertEqual(result["tool"],"calculate")
+        payload=client.chat.completions.create.call_args.kwargs
+        self.assertEqual(payload["reasoning_effort"],"low")
+        self.assertEqual(payload["reasoning_format"],"hidden")
+        self.assertFalse(payload["parallel_tool_calls"])
+        self.assertNotIn("dummy",json.dumps(payload))
+        client.chat.completions.create.side_effect=RuntimeError("private request details")
+        with self.assertRaises(ValueError) as exc:
+            brain.next([{"role":"user","content":"hello"}],tool_schema())
+        self.assertNotIn("private request details",str(exc.exception))
     def test_default_no_remote_memory_tools(self):
         self.assertFalse(any(x["function"]["name"].startswith("supermemory") for x in tool_schema(False)))
 
