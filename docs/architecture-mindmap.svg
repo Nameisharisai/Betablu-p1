@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 1690" role="img" aria-label="BetaBlu personal agent target architecture mind map"><rect width="2400" height="1690" fill="#08101e"/>
+<text x="70" y="109" font-family="DejaVu Sans, sans-serif" font-size="64" font-weight="700" fill="#eff6ff" text-anchor="start">BetaBlu</text>
+<text x="72" y="150" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="700" fill="#7faefa" text-anchor="start">PERSONAL AGENT  /  TARGET ARCHITECTURE</text>
+<text x="2328" y="90" font-family="DejaVu Sans, sans-serif" font-size="25" font-weight="400" fill="#a8b7ce" text-anchor="end">Core verified locally · Extensions planned</text>
+<text x="2328" y="132" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="400" fill="#91a1b9" text-anchor="end">Independent design, not OpenAI&#x27;s internal stack</text>
+<polyline points="825,349 855,349 855,670 885,670" fill="none" stroke="#315e96" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1575,349 1545,349 1545,670 1515,670" fill="none" stroke="#315e96" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="825,679 855,679 855,775 885,775" fill="none" stroke="#315e96" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1575,679 1545,679 1545,775 1515,775" fill="none" stroke="#315e96" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="825,1009 855,1009 855,880 885,880" fill="none" stroke="#315e96" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1575,1009 1545,1009 1545,880 1515,880" fill="none" stroke="#315e96" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="825,1339 855,1339 855,985 885,985" fill="none" stroke="#315e96" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1575,1339 1545,1339 1545,985 1515,985" fill="none" stroke="#315e96" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="65" y="210" width="760" height="278" rx="24" fill="#101e34" stroke="#345078" stroke-width="2"/>
+<text x="89" y="255" font-family="DejaVu Sans, sans-serif" font-size="29" font-weight="700" fill="#8ebaff" text-anchor="start">01  EXPERIENCE</text>
+<text x="90" y="309" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="400" fill="#e0eafa" text-anchor="start">Web chat • dashboard • activity</text>
+<text x="90" y="355" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="400" fill="#e0eafa" text-anchor="start">Voice calls: WebRTC + Realtime API</text>
+<text x="90" y="401" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="400" fill="#e0eafa" text-anchor="start">Mobile UX • live speech • text transcript</text>
+<rect x="87" y="433" width="716" height="39" rx="12" fill="#1d2c43" stroke="#293a56" stroke-width="2"/>
+<text x="100" y="456" font-family="DejaVu Sans, sans-serif" font-size="19" font-weight="400" fill="#c0d2e5" text-anchor="start">Web UI built / browser test pending; voice planned</text>
+<rect x="65" y="540" width="760" height="278" rx="24" fill="#101e34" stroke="#345078" stroke-width="2"/>
+<text x="89" y="585" font-family="DejaVu Sans, sans-serif" font-size="29" font-weight="700" fill="#8ebaff" text-anchor="start">02  MODEL GATEWAY</text>
+<text x="90" y="639" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="400" fill="#e0eafa" text-anchor="start">OpenAI-compatible LLM adapter</text>
+<text x="90" y="685" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="400" fill="#e0eafa" text-anchor="start">Offline deterministic planner</text>
+<text x="90" y="731" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="400" fill="#e0eafa" text-anchor="start">Provider selection • budgets • fallback</text>
+<rect x="87" y="763" width="716" height="39" rx="12" fill="#1d2c43" stroke="#293a56" stroke-width="2"/>
+<text x="100" y="786" font-family="DejaVu Sans, sans-serif" font-size="19" font-weight="400" fill="#c0d2e5" text-anchor="start">Planner implemented / live model unverified</text>
+<rect x="65" y="870" width="760" height="278" rx="24" fill="#101e34" stroke="#345078" stroke-width="2"/>
+<text x="89" y="915" font-family="DejaVu Sans, sans-serif" font-size="29" font-weight="700" fill="#8ebaff" text-anchor="start">03  MEMORY</text>
+<text x="90" y="969" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="400" fill="#e0eafa" text-anchor="start">SQLite local notes and preferences</text>
+<text x="90" y="1015" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="400" fill="#e0eafa" text-anchor="start">Supermemory v5: approved semantic sync</text>
+<text x="90" y="1061" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="400" fill="#e0eafa" text-anchor="start">Retrieval, user profile, document RAG</text>
+<rect x="87" y="1093" width="716" height="39" rx="12" fill="#1d2c43" stroke="#293a56" stroke-width="2"/>
+<text x="100" y="1116" font-family="DejaVu Sans, sans-serif" font-size="19" font-weight="400" fill="#c0d2e5" text-anchor="start">Adapter mocked / live semantic service planned</text>
+<rect x="65" y="1200" width="760" height="278" rx="24" fill="#101e34" stroke="#345078" stroke-width="2"/>
+<text x="89" y="1245" font-family="DejaVu Sans, sans-serif" font-size="29" font-weight="700" fill="#8ebaff" text-anchor="start">04  MCP PLUGINS</text>
+<text x="90" y="1299" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="400" fill="#e0eafa" text-anchor="start">GitHub • repository and PR tools</text>
+<text x="90" y="1345" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="400" fill="#e0eafa" text-anchor="start">Google Drive • Contacts (People API)</text>
+<text x="90" y="1391" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="400" fill="#e0eafa" text-anchor="start">Gmail • Calendar • authorized scopes</text>
+<rect x="87" y="1423" width="716" height="39" rx="12" fill="#1d2c43" stroke="#293a56" stroke-width="2"/>
+<text x="100" y="1446" font-family="DejaVu Sans, sans-serif" font-size="19" font-weight="400" fill="#c0d2e5" text-anchor="start">Gateway + OAuth planned</text>
+<rect x="1575" y="210" width="760" height="278" rx="24" fill="#101e34" stroke="#345078" stroke-width="2"/>
+<text x="1599" y="255" font-family="DejaVu Sans, sans-serif" font-size="29" font-weight="700" fill="#8ebaff" text-anchor="start">05  AGENT CONTROL</text>
+<text x="1600" y="309" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="400" fill="#e0eafa" text-anchor="start">Plan → select → execute → evaluate</text>
+<text x="1600" y="355" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="400" fill="#e0eafa" text-anchor="start">LangGraph: state, edges, bounded steps</text>
+<text x="1600" y="401" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="400" fill="#e0eafa" text-anchor="start">Pause at approval • resume • audit</text>
+<rect x="1597" y="433" width="716" height="39" rx="12" fill="#1d2c43" stroke="#293a56" stroke-width="2"/>
+<text x="1610" y="456" font-family="DejaVu Sans, sans-serif" font-size="19" font-weight="400" fill="#c0d2e5" text-anchor="start">Graph execution verified; replan planned</text>
+<rect x="1575" y="540" width="760" height="278" rx="24" fill="#101e34" stroke="#345078" stroke-width="2"/>
+<text x="1599" y="585" font-family="DejaVu Sans, sans-serif" font-size="29" font-weight="700" fill="#8ebaff" text-anchor="start">06  SAFETY &amp; IDENTITY</text>
+<text x="1600" y="639" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="400" fill="#e0eafa" text-anchor="start">FastAPI + Pydantic validation</text>
+<text x="1600" y="685" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="400" fill="#e0eafa" text-anchor="start">Exact once-only approval • local CSRF</text>
+<text x="1600" y="731" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="400" fill="#e0eafa" text-anchor="start">Hosted OAuth, per-user isolation, secrets</text>
+<rect x="1597" y="763" width="716" height="39" rx="12" fill="#1d2c43" stroke="#293a56" stroke-width="2"/>
+<text x="1610" y="786" font-family="DejaVu Sans, sans-serif" font-size="19" font-weight="400" fill="#c0d2e5" text-anchor="start">Local protections verified</text>
+<rect x="1575" y="870" width="760" height="278" rx="24" fill="#101e34" stroke="#345078" stroke-width="2"/>
+<text x="1599" y="915" font-family="DejaVu Sans, sans-serif" font-size="29" font-weight="700" fill="#8ebaff" text-anchor="start">07  DURABLE OPERATIONS</text>
+<text x="1600" y="969" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="400" fill="#e0eafa" text-anchor="start">Tasks, reminders, documents, local queue</text>
+<text x="1600" y="1015" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="400" fill="#e0eafa" text-anchor="start">Worker pool • scheduler • retry policy</text>
+<text x="1600" y="1061" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="400" fill="#e0eafa" text-anchor="start">Isolated browser and coding workers</text>
+<rect x="1597" y="1093" width="716" height="39" rx="12" fill="#1d2c43" stroke="#293a56" stroke-width="2"/>
+<text x="1610" y="1116" font-family="DejaVu Sans, sans-serif" font-size="19" font-weight="400" fill="#c0d2e5" text-anchor="start">Local tasks verified / cloud workers planned</text>
+<rect x="1575" y="1200" width="760" height="278" rx="24" fill="#101e34" stroke="#345078" stroke-width="2"/>
+<text x="1599" y="1245" font-family="DejaVu Sans, sans-serif" font-size="29" font-weight="700" fill="#8ebaff" text-anchor="start">08  HOSTING &amp; OBSERVABILITY</text>
+<text x="1600" y="1299" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="400" fill="#e0eafa" text-anchor="start">API + worker containers behind HTTPS</text>
+<text x="1600" y="1345" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="400" fill="#e0eafa" text-anchor="start">PostgreSQL • Redis • artifact storage</text>
+<text x="1600" y="1391" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="400" fill="#e0eafa" text-anchor="start">Logs, traces, monitoring, evaluations</text>
+<rect x="1597" y="1423" width="716" height="39" rx="12" fill="#1d2c43" stroke="#293a56" stroke-width="2"/>
+<text x="1610" y="1446" font-family="DejaVu Sans, sans-serif" font-size="19" font-weight="400" fill="#c0d2e5" text-anchor="start">Local SQLite + CI / hosting planned</text>
+<rect x="885" y="580" width="630" height="500" rx="42" fill="#162d50" stroke="#6eaaff" stroke-width="2"/>
+<text x="1200.0" y="695" font-family="DejaVu Sans, sans-serif" font-size="57" font-weight="700" fill="#edf6ff" text-anchor="middle">β  BetaBlu</text>
+<text x="1200.0" y="751" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="700" fill="#98bcff" text-anchor="middle">PERSONAL AGENT CORE</text>
+<polyline points="955,780 1445,780" fill="none" stroke="#4369a6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1200.0" y="836" font-family="DejaVu Sans, sans-serif" font-size="27" font-weight="400" fill="#e0ebfb" text-anchor="middle">FastAPI → LangGraph</text>
+<text x="1200.0" y="883" font-family="DejaVu Sans, sans-serif" font-size="27" font-weight="400" fill="#e0ebfb" text-anchor="middle">Memory + tool router</text>
+<text x="1200.0" y="930" font-family="DejaVu Sans, sans-serif" font-size="27" font-weight="400" fill="#e0ebfb" text-anchor="middle">Human approval gate</text>
+<text x="1200.0" y="977" font-family="DejaVu Sans, sans-serif" font-size="27" font-weight="400" fill="#e0ebfb" text-anchor="middle">Persistent results + audit</text>
+<rect x="980" y="1010" width="440" height="45" rx="15" fill="#163e38" stroke="#31836c" stroke-width="2"/>
+<text x="1200.0" y="1040" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="700" fill="#8af0bd" text-anchor="middle">44 automated tests passed</text>
+<rect x="65" y="1515" width="2270" height="112" rx="20" fill="#12223b" stroke="#355477" stroke-width="2"/>
+<text x="90" y="1554" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="700" fill="#8ebaff" text-anchor="start">EXECUTION FLOW</text>
+<text x="90" y="1601" font-family="DejaVu Sans, sans-serif" font-size="31" font-weight="700" fill="#e8f1ff" text-anchor="start">User request  →  Context  →  Plan  →  Policy  →  Approve  →  Tool  →  Verify  →  Report  →  Remember</text>
+</svg>
