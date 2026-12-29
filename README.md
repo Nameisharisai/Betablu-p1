@@ -6,14 +6,17 @@ BetaBlu is a local-first personal agent prototype inspired by the interaction pa
 
 ## Start in 60 seconds
 
-Python **3.10+** is the only dependency. From this branch's root:
+Python **3.12** is the verified runtime. Create a virtual environment and install the pinned dependencies from this branch's root:
 
 ```sh
+python -m venv .venv
+# Activate .venv for your operating system
+python -m pip install -r requirements.txt
 python -m unittest discover -s tests -v
 python -m betablu
 ```
 
-Open **http://127.0.0.1:8765/**. No model key, subscription, database server, or npm installation is required.
+Open **http://127.0.0.1:8765/**. No model key, subscription, database server, or npm installation is required. The primary entry point serves the UI and typed API through FastAPI/Uvicorn; the workflow is compiled by LangGraph.
 
 On Windows, use `py -3 -m betablu` if `python` is not installed as a command.
 
@@ -72,7 +75,7 @@ The model only receives your request and the tool schema, not the workspace data
 ```text
 Browser dashboard (plain HTML / CSS / JS)
                   |
-             JSON HTTP API
+          FastAPI / Pydantic API
                   |
             Request validation
                   |
@@ -82,12 +85,27 @@ Browser dashboard (plain HTML / CSS / JS)
                   |
      Read-only tools | One-time human approval
                   |
+     LangGraph select / route / pause nodes
+                  |
           Atomic SQLite transaction
              |                 |
         Workspace state     Event log
         memory/tasks/       run history,
         reminders/docs      exact decisions/results
 ```
+
+### Optional Supermemory v5
+
+Local memory stays the default. Set the following environment variables only if you want approved memory operations to go to a dedicated external or self-hosted Supermemory namespace:
+
+- BETABLU_SUPERMEMORY_ENABLED=1
+- SUPERMEMORY_API_KEY (local environment, never commit)
+- SUPERMEMORY_NAMESPACE (one dedicated namespace for this single-user workspace)
+- SUPERMEMORY_API_URL (optional; defaults to https://api.supermemory.ai; local loopback HTTP is supported)
+
+Commands: `supermemory store My approved preference` and `supermemory search My preference`. Each requests one-time approval, showing both data and configured destination. Only approved operations go into the durable external outbox. A claim commits before the call; unknown outcomes are not automatically retried. Accepted ingestion is explicitly NOT confirmation of indexing. If interrupted mid-call, the in-flight record must be reconciled with the service before any retry. Local data is not automatically uploaded.
+
+The adapter uses the official [Supermemory v5 HTTP API](https://supermemory.ai/docs/quickstart). No live API key or real memory was used in tests; the transport and queue were tested with mocks. A production deployment needs outbox reconciliation UI and credential management.
 
 ### Reliability design
 
@@ -113,7 +131,7 @@ The automated suite covers plan validation, approvals/denials, persistence, exac
 
 The goal is not another chatbot. It is a dependable personal agent that can eventually use authorized tools and complete workflows safely.
 
-1. **Current foundation:** local personal workspace, model-optional planning, approval and auditable execution.
+1. **Current foundation:** local personal workspace, FastAPI, real LangGraph routing, model-optional planning, approval and auditable execution, optional approved Supermemory calls.
 2. **Next:** add per-user authentication, encrypted credentials, scoped connector interfaces and real data synchronization.
 3. **Then:** real Gmail/calendar/GitHub integrations using OAuth with explicit permission, background job queue and delivery receipts.
 4. **Later:** sandboxed coding and browser tools, explicit risk policies, verified execution and TraceGuard-style agent evaluation.

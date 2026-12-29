@@ -22,6 +22,8 @@ UTC = dt.timezone.utc
 # Exact required argument keys, and whether a human must approve execution.
 TOOLS = {
     "remember": ({"text"}, True),
+    "supermemory_store": ({"text"}, True),
+    "supermemory_search": ({"query"}, True),
     "recall": ({"query"}, False),
     "add_task": ({"title"}, True),
     "list_tasks": (set(), False),
@@ -91,7 +93,11 @@ def offline_plan(text):
         if not line:
             continue
         low = line.lower()
-        if low.startswith("remember "):
+        if low.startswith("supermemory store "):
+            plan.append(step("supermemory_store",text=line[18:]))
+        elif low.startswith("supermemory search "):
+            plan.append(step("supermemory_search",query=line[19:]))
+        elif low.startswith("remember "):
             plan.append(step("remember", text=line[9:].strip()))
         elif low == "recall" or low.startswith("recall "):
             plan.append(step("recall", query=line[6:].strip()))
@@ -207,6 +213,8 @@ CREATE TABLE IF NOT EXISTS steps(run_id TEXT NOT NULL REFERENCES runs(id), posit
  PRIMARY KEY(run_id,position));
 CREATE TABLE IF NOT EXISTS events(id INTEGER PRIMARY KEY,run_id TEXT NOT NULL,position INTEGER,
  event TEXT NOT NULL,detail TEXT NOT NULL,created TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS external_jobs(run_id TEXT NOT NULL,position INTEGER NOT NULL,status TEXT NOT NULL,
+ tool TEXT NOT NULL,args TEXT NOT NULL,operation_id TEXT NOT NULL UNIQUE,PRIMARY KEY(run_id,position));
 CREATE TABLE IF NOT EXISTS notes(id INTEGER PRIMARY KEY,text TEXT NOT NULL,created TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS tasks(id INTEGER PRIMARY KEY,title TEXT NOT NULL,done INTEGER NOT NULL DEFAULT 0,created TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS reminders(id INTEGER PRIMARY KEY,title TEXT NOT NULL,due TEXT NOT NULL,ack INTEGER NOT NULL DEFAULT 0,created TEXT NOT NULL);
@@ -214,10 +222,12 @@ CREATE TABLE IF NOT EXISTS documents(id INTEGER PRIMARY KEY,title TEXT NOT NULL 
 """
 
 class Agent:
-    def __init__(self, path, planner=None):
+    def __init__(self, path, planner=None, memory=None):
         self.path = str(path)
         Path(self.path).parent.mkdir(parents=True, exist_ok=True)
         self.planner = planner
+        from .memory import Supermemory
+        self.memory = memory if memory is not None else Supermemory.from_env()
         with self.connect() as db:
             db.executescript(SCHEMA)
         if self.path != ":memory:":
@@ -268,19 +278,23 @@ class Agent:
             self._advance(db,rid)
         return self.get_run(rid)
     def _advance(self, db, rid):
-        for row in db.execute("SELECT * FROM steps WHERE run_id=? ORDER BY position",(rid,)):
-            if row["status"] == "waiting":
-                break
-            if row["status"] != "queued":
-                continue
-            pos, name, args = row["position"], row["tool"], json.loads(row["args"])
-            if TOOLS[name][1]:
-                db.execute("UPDATE steps SET status='waiting',approval=? WHERE run_id=? AND position=?",
-                           (secrets.token_urlsafe(24),rid,pos))
-                self.event(db,rid,pos,"approval_required",{"tool":name,"args":args})
-                break
-            self._perform(db,rid,pos,name,args)
+        from .graph import advance
+        advance(self,db,rid)
     def _perform(self, db, rid, pos, name, args):
+        if name.startswith("supermemory_") and self.memory is not None:
+            row=db.execute("SELECT result FROM steps WHERE run_id=? AND position=?",(rid,pos)).fetchone()
+            target=(json.loads(row["result"] or "{}").get("destination") or {})
+            if target.get("namespace")!=self.memory.namespace or target.get("endpoint")!=self.memory.base:
+                result={"error":"The memory destination changed since approval; create a new request"}
+                db.execute("UPDATE steps SET status='failed',approval=NULL,result=? WHERE run_id=? AND position=?",(encoded(result),rid,pos))
+                self.event(db,rid,pos,"failed",result)
+                return
+            operation_id=f"betablu-{rid}-{pos}"
+            db.execute("INSERT INTO external_jobs VALUES(?,?,?,?,?,?)",(rid,pos,"queued",name,encoded({"args":args,"destination":target}),operation_id))
+            db.execute("UPDATE steps SET status='external_pending',approval=NULL,result=? WHERE run_id=? AND position=?",
+                       (encoded({"queued_for": "Supermemory", "operation_id":operation_id}),rid,pos))
+            self.event(db,rid,pos,"external_queued",{"tool":name,"id":operation_id})
+            return
         db.execute("SAVEPOINT tool")
         try:
             value = self._tool(db,name,args)
@@ -296,21 +310,40 @@ class Agent:
     def decide(self, rid, pos, token, approve):
         if type(pos) is not int or type(approve) is not bool or not isinstance(token,str):
             raise ValueError("Invalid decision")
+        from .graph import advance
         with self.transaction() as db:
-            row = db.execute("SELECT * FROM steps WHERE run_id=? AND position=?",(rid,pos)).fetchone()
-            if not row or row["status"] != "waiting" or not secrets.compare_digest(row["approval"],token):
-                raise ValueError("Approval is stale or invalid")
-            name,args = row["tool"],json.loads(row["args"])
-            self.event(db,rid,pos,"approved" if approve else "denied",{"tool":name,"args":args})
-            if approve:
-                self._perform(db,rid,pos,name,args)
-            else:
-                db.execute("UPDATE steps SET status='denied',approval=NULL WHERE run_id=? AND position=?",(rid,pos))
-            self._advance(db,rid)
+            advance(self,db,rid,{"position":pos,"token":token,"approve":approve})
+        self.dispatch_memory(rid)
         return self.get_run(rid)
+    def dispatch_memory(self, rid):
+        """Claim approved outbox job before external call, never retry unknown outcomes."""
+        with self.transaction() as db:
+            job=db.execute("SELECT * FROM external_jobs WHERE run_id=? AND status='queued' ORDER BY position LIMIT 1",(rid,)).fetchone()
+            if not job:return
+            job=dict(job)
+            if self.memory is None:return
+            payload=json.loads(job["args"])
+            if payload["destination"].get("namespace")!=self.memory.namespace or payload["destination"].get("endpoint")!=self.memory.base:
+                return
+            pos=job["position"]
+            db.execute("UPDATE external_jobs SET status='in_flight' WHERE run_id=? AND position=?",(rid,pos))
+            self.event(db,rid,pos,"external_in_flight",{"id":job["operation_id"]})
+        try:
+            result=self.memory.execute(job["tool"],payload["args"],job["operation_id"])
+            status="done"
+        except Exception:
+            result={"error":"Supermemory outcome unknown or failed; it will not be retried automatically","operation_id":job["operation_id"]}
+            status="failed"
+        with self.transaction() as db:
+            db.execute("UPDATE external_jobs SET status=? WHERE run_id=? AND position=?",(status,rid,pos))
+            db.execute("UPDATE steps SET status=?,result=? WHERE run_id=? AND position=?",(status,encoded(result),rid,pos))
+            self.event(db,rid,pos,"external_"+status,result)
+            self._advance(db,rid)
     def _tool(self, db, name, args):
         def rows(sql, params=()):
             return [dict(r) for r in db.execute(sql,params)]
+        if name.startswith("supermemory_"):
+            raise ValueError("Supermemory is not enabled. Local memory remains available.")
         if name == "remember":
             cursor=db.execute("INSERT INTO notes(text,created) VALUES(?,?)",(args["text"],now()))
             return {"saved_note":cursor.lastrowid}
@@ -361,12 +394,12 @@ class Agent:
                 steps.append(item)
             events=[dict(row) for row in db.execute("SELECT * FROM events WHERE run_id=? ORDER BY id",(rid,))]
             for e in events: e["detail"]=json.loads(e["detail"])
-            status="waiting" if any(s["status"] in ("waiting","queued") for s in steps) else "finished"
+            status="waiting" if any(s["status"] in ("waiting","queued","external_pending") for s in steps) else "finished"
             return {**dict(run),"steps":steps,"events":events,"status":status}
     def snapshot(self):
         with self.connect() as db:
             def read(sql,params=()): return [dict(x) for x in db.execute(sql,params)]
-            return {"mode":self.mode,"runs":read("SELECT * FROM runs ORDER BY created DESC,rowid DESC LIMIT 30"),
+            return {"mode":self.mode,"supermemory":self.memory is not None,"runs":read("SELECT * FROM runs ORDER BY created DESC,rowid DESC LIMIT 30"),
                     "tasks":read("SELECT * FROM tasks ORDER BY done,id DESC LIMIT 100"),
                     "notes":read("SELECT * FROM notes ORDER BY id DESC LIMIT 30"),
                     "reminders":read("SELECT *, (ack=0 AND due<=?) AS due_now FROM reminders ORDER BY ack,due LIMIT 100",(now(),)),
