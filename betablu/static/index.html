@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BetaBlu | Personal Agent</title><link rel="stylesheet" href="/style.css">
+</head>
+<body><header><div class="brand"><span class="logo">β</span> BetaBlu <span class="pill" id="mode">Connecting</span></div><span class="muted">Personal agent workspace · local first</span></header>
+<main>
+<section class="intro"><p class="eyebrow">YOUR WORKSPACE</p><h1>What can I handle for you?</h1><p>Plan, execute, and review. Your agent asks before changing anything.</p></section>
+<div class="grid">
+<section class="panel composer"><h2>Ask BetaBlu</h2><form id="ask"><label for="request">Request (one command per line in offline mode)</label><textarea id="request" maxlength="4000" rows="5" placeholder="Add task prepare for the Google interview"></textarea><div class="actions"><button type="submit" id="submit">Plan &amp; run</button><span id="request-status" role="status"></span></div></form>
+<div class="examples"><h3>Try a real workflow</h3><div id="examples"></div></div>
+<h3>Recent requests</h3><div id="history" class="list"></div></section>
+<section class="panel run"><h2>Execution timeline</h2><p class="muted" id="empty">Make a request to inspect the exact actions, results, and approvals.</p><div id="run"></div></section>
+</div>
+<section class="workspace"><h2>Persistent workspace</h2><div class="cards">
+<section class="panel"><h3>Tasks</h3><div id="tasks" class="list"></div></section>
+<section class="panel"><h3>Memory</h3><div id="notes" class="list"></div></section>
+<section class="panel"><h3>Reminders</h3><div id="reminders" class="list"></div><p class="muted">Due reminders appear here while the app is open.</p></section>
+<section class="panel"><h3>Documents &amp; drafts</h3><div id="documents" class="list"></div></section>
+</div></section></main><footer>Personal, auditable, and explicit. No external actions or emails are sent by this version.</footer><script src="/app.js" defer></script></body></html>
