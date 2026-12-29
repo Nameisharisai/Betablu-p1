@@ -17,7 +17,7 @@
 <text x="90" y="355" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="400" fill="#e0eafa" text-anchor="start">Voice calls: WebRTC + Realtime API</text>
 <text x="90" y="401" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="400" fill="#e0eafa" text-anchor="start">Mobile UX • live speech • text transcript</text>
 <rect x="87" y="433" width="716" height="39" rx="12" fill="#1d2c43" stroke="#293a56" stroke-width="2"/>
-<text x="100" y="456" font-family="DejaVu Sans, sans-serif" font-size="19" font-weight="400" fill="#c0d2e5" text-anchor="start">Web UI built / browser test pending; voice planned</text>
+<text x="100" y="456" font-family="DejaVu Sans, sans-serif" font-size="19" font-weight="400" fill="#c0d2e5" text-anchor="start">Web UI browser-tested / voice planned</text>
 <rect x="65" y="540" width="760" height="278" rx="24" fill="#101e34" stroke="#345078" stroke-width="2"/>
 <text x="89" y="585" font-family="DejaVu Sans, sans-serif" font-size="29" font-weight="700" fill="#8ebaff" text-anchor="start">02  MODEL GATEWAY</text>
 <text x="90" y="639" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="400" fill="#e0eafa" text-anchor="start">OpenAI-compatible LLM adapter</text>

@@ -2,6 +2,19 @@
 const $ = id => document.getElementById(id);
 const el = (tag, text, cls) => { const n=document.createElement(tag); if(text!==undefined)n.textContent=text; if(cls)n.className=cls; return n; };
 let token="", active=null, busy=false;
+const pluginMenu=$("plugin-menu");
+function togglePlugins(open){pluginMenu.hidden=!open;$("plus").setAttribute("aria-expanded",String(open));}
+$("plus").addEventListener("click",()=>togglePlugins(pluginMenu.hidden));
+$("plugins-nav").addEventListener("click",()=>{document.body.classList.remove("sidebar-open");togglePlugins(true);$("plus").focus();});
+pluginMenu.addEventListener("click",e=>{const target=e.target.closest("[data-example]");if(target){fill(target.dataset.example);togglePlugins(false);}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){togglePlugins(false);document.body.classList.remove("sidebar-open","activity-open");}});
+function panel(open){if(innerWidth<=800)document.body.classList.toggle("activity-open",open);else document.body.classList.toggle("panel-closed",!open);}
+$("panel-toggle").addEventListener("click",()=>panel(innerWidth<=800?!document.body.classList.contains("activity-open"):document.body.classList.contains("panel-closed")));
+$("close-panel").addEventListener("click",()=>panel(false));
+$("activity-nav").addEventListener("click",()=>{document.body.classList.remove("sidebar-open");panel(true);});
+$("sidebar-toggle").addEventListener("click",()=>document.body.classList.toggle("sidebar-open"));
+$("chat-nav").addEventListener("click",()=>document.body.classList.remove("sidebar-open"));
+$("new-chat").addEventListener("click",()=>{if(busy)return;active=null;$("run").replaceChildren();$("empty").hidden=false;$("request").value="";$("request-status").textContent="";$("activity-events").replaceChildren(el("p","Agent actions will appear here.","muted"));document.body.classList.remove("sidebar-open");$("request").focus();});
 async function api(path,data){
   const options=data?{method:"POST",headers:{"Content-Type":"application/json","X-BetaBlu-CSRF":token},body:JSON.stringify(data)}:{};
   const response=await fetch(path,options); const result=await response.json();
@@ -26,7 +39,7 @@ async function refresh(){
  for(const [id,items] of Object.entries(fields)){
   const root=$(id);root.replaceChildren();
   for(const item of items){
-   if(id==="history"){root.append(button(item.request,async()=>{try{render(await api("/api/runs/"+item.id));}catch(e){showError(e);}},"secondary history-row"));continue;}
+   if(id==="history"){root.append(button(item.request,async()=>{try{render(await api("/api/runs/"+item.id));document.body.classList.remove("sidebar-open");}catch(e){showError(e);}},"secondary history-row"));continue;}
    const row=el("div",undefined,"row");
    if(id==="tasks"){row.append(el("span",`#${item.id} · ${item.title}`,item.done?"complete":""));if(!item.done)row.append(el("br"),button("Complete…",()=>fill("complete task "+item.id)));}
    if(id==="notes")row.append(el("span",item.text));
@@ -37,11 +50,35 @@ async function refresh(){
  }
 }
 function render(run){
- active=run.id;$("empty").hidden=true;const root=$("run");root.replaceChildren(el("p",run.request),el("span",run.status==="waiting"?"Needs approval":"Finished","pill"));
+ active=run.id;$("empty").hidden=true;const root=$("run");
+ const user=el("div",run.request,"user-message");
+ const assistant=el("div",undefined,"assistant-message"), body=el("div",undefined,"assistant-body");
+ assistant.append(el("span","β","agent-avatar"),body);root.replaceChildren(user,assistant);
+ const finished=run.status==="finished";
+ const failed=run.steps.some(s=>s.status==="failed"),denied=run.steps.some(s=>s.status==="denied");
+ const summary=finished?(failed?"I finished the run, but one or more actions failed.":denied?"I respected your decision and did not perform the denied action.":"Done. Here are the verified results."):"I have a plan. Please review and approve the action before I continue.";
+ body.append(el("p",summary),el("span",finished?"Finished":"Needs approval","badge"));
+ const events=$("activity-events");events.replaceChildren();
+ for(const e of run.events){const row=el("div",undefined,"event");row.append(el("strong",e.event.replaceAll("_"," ")),el("time",new Date(e.created).toLocaleTimeString()),el("div",e.detail.tool?e.detail.tool.replaceAll("_"," "):"Run "+(e.position!==null?"step "+e.position:"created")));events.append(row);}
+
  for(const step of run.steps){
   const card=el("article",undefined,"step "+step.status);
-  const title=el("h3",`Step ${step.position} · ${step.tool.replaceAll("_"," ")}`);title.append(el("span",step.status,"badge"));card.append(title,el("pre",JSON.stringify(step.args,null,2)));
-  if(step.result!==null)card.append(el("pre",JSON.stringify(step.result,null,2)));
+  const title=el("h3",`Step ${step.position} · ${step.tool.replaceAll("_"," ")}`);title.append(el("span",step.status,"badge"));card.append(title);
+  for(const [key,value] of Object.entries(step.args))card.append(el("div",key.replaceAll("_"," ")+": "+(typeof value==="object"?JSON.stringify(value):String(value)),"step-detail"));
+  if(step.result!==null){
+   let output;
+   if(Array.isArray(step.result))output=step.result.length?step.result.map(item=>item.title||item.text||JSON.stringify(item)).join("\n"):"No records found.";
+   else if(step.result.error)output=step.result.error;
+   else if(step.result.answer!==undefined)output="Answer: "+step.result.answer;
+   else if(step.result.saved_note)output="Saved memory #"+step.result.saved_note;
+   else if(step.result.task_id)output="Task created (#"+step.result.task_id+")";
+   else if(step.result.document_id)output="Saved document: "+step.result.title+(step.result.sent===false?" (not sent)":"");
+   else if(step.result.body)output=step.result.title+"\n"+step.result.body;
+   else if(step.result.destination)output="Destination: "+JSON.stringify(step.result.destination);
+   else output=JSON.stringify(step.result);
+   card.append(el("div",output,"step-result"));
+  }
+  const raw=el("details",undefined,"raw");raw.append(el("summary","Technical details"),el("pre",JSON.stringify({arguments:step.args,result:step.result},null,2)));card.append(raw);
   if(step.status==="waiting"){
    const actions=el("div",undefined,"actions");actions.append(el("span","Review the exact arguments before approving.","muted"));
    const decide=async approve=>{
@@ -52,13 +89,13 @@ function render(run){
    };
    actions.append(button("Approve once",()=>decide(true),""),button("Deny",()=>decide(false),"deny"));card.append(actions);
   }
-  root.append(card);
+  body.append(card);
  }
- const details=el("details");details.append(el("summary","Audit events ("+run.events.length+")"),el("pre",JSON.stringify(run.events,null,2)));root.append(details);
+ const details=el("details");details.append(el("summary","Audit events ("+run.events.length+")"),el("pre",JSON.stringify(run.events,null,2)));body.append(details);
 }
 $("ask").addEventListener("submit",async event=>{
  event.preventDefault();if(busy)return;busy=true;$("submit").disabled=true;$("request-status").textContent="Planning…";
- try{render(await api("/api/runs",{request:$("request").value}));$("request-status").textContent="Plan saved";$("request-status").className="muted";await refresh();}
+ try{render(await api("/api/runs",{request:$("request").value})); $("request-status").textContent="";$("request").value="";$("request-status").className="muted";await refresh();}
  catch(err){showError(err);}finally{busy=false;$("submit").disabled=false;}
 });
 (async()=>{try{const session=await api("/api/session");token=session.token;await refresh();setInterval(()=>{if(!busy)refresh().catch(()=>{});},15000);}catch(e){showError(e);}})();

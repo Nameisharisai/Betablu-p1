@@ -2,20 +2,49 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BetaBlu | Personal Agent</title><link rel="stylesheet" href="/style.css">
+<title>BetaBlu | Your personal agent</title><link rel="stylesheet" href="/style.css">
 </head>
-<body><header><div class="brand"><span class="logo">β</span> BetaBlu <span class="pill" id="mode">Connecting</span></div><span class="muted">Personal agent workspace · local first</span></header>
-<main>
-<section class="intro"><p class="eyebrow">YOUR WORKSPACE</p><h1>What can I handle for you?</h1><p>Plan, execute, and review. Your agent asks before changing anything.</p></section>
-<div class="grid">
-<section class="panel composer"><h2>Ask BetaBlu</h2><form id="ask"><label for="request">Request (one command per line in offline mode)</label><textarea id="request" maxlength="4000" rows="5" placeholder="Add task prepare for the Google interview"></textarea><div class="actions"><button type="submit" id="submit">Plan &amp; run</button><span id="request-status" role="status"></span></div></form>
-<div class="examples"><h3>Try a real workflow</h3><div id="examples"></div></div>
-<h3>Recent requests</h3><div id="history" class="list"></div></section>
-<section class="panel run"><h2>Execution timeline</h2><p class="muted" id="empty">Make a request to inspect the exact actions, results, and approvals.</p><div id="run"></div></section>
-</div>
-<section class="workspace"><h2>Persistent workspace</h2><div class="cards">
-<section class="panel"><h3>Tasks</h3><div id="tasks" class="list"></div></section>
-<section class="panel"><h3>Memory</h3><div id="notes" class="list"></div></section>
-<section class="panel"><h3>Reminders</h3><div id="reminders" class="list"></div><p class="muted">Due reminders appear here while the app is open.</p></section>
-<section class="panel"><h3>Documents &amp; drafts</h3><div id="documents" class="list"></div></section>
-</div></section></main><footer>Personal, auditable, and explicit. No external actions or emails are sent by this version.</footer><script src="/app.js" defer></script></body></html>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar" aria-label="Taskbar">
+    <div class="brand"><span class="brand-icon">β</span><span>BetaBlu</span></div>
+    <button class="new-chat" id="new-chat">＋ <span>New conversation</span></button>
+    <nav class="nav" aria-label="Workspace navigation">
+      <button class="nav-current" id="chat-nav"><span>◌</span> Chat</button>
+      <button id="activity-nav"><span>◷</span> Activity</button>
+      <button id="plugins-nav"><span>⊞</span> Plugins <span class="small-tag">Phase 2</span></button>
+    </nav>
+    <div class="section-label">RECENT TASKS</div>
+    <div id="history" class="history list"></div>
+    <div class="side-bottom"><span class="avatar">B</span><div><strong>Personal workspace</strong><small>Local &amp; private</small></div></div>
+  </aside>
+  <main class="conversation" aria-label="Conversation">
+    <header class="chat-header">
+      <div class="header-start"><button id="sidebar-toggle" class="icon-button mobile-toggle" aria-label="Show taskbar">☰</button><span class="agent-avatar">β</span><div><strong>BetaBlu</strong><div><span class="dot"></span><span id="mode" class="subtext">Connecting</span></div></div></div>
+      <button class="icon-button" id="panel-toggle" aria-label="Toggle activity panel">▤ <span class="desktop-label">Activity</span></button>
+    </header>
+    <section id="messages" class="messages" aria-live="polite">
+      <div id="empty" class="welcome"><span class="welcome-logo">β</span><p class="eyebrow">YOUR PERSONAL AGENT</p><h1>How can I help you?</h1><p>Tell me what you want to get done. I’ll make a plan, ask before changing anything, and show you the result.</p><div class="suggestions" id="examples"></div></div>
+      <div id="run" class="run"></div>
+    </section>
+    <div class="composer-wrap">
+      <form id="ask" class="composer">
+        <label class="sr-only" for="request">Message BetaBlu</label>
+        <textarea id="request" maxlength="4000" rows="2" placeholder="Message BetaBlu…"></textarea>
+        <div class="composer-actions"><div class="plus-wrap"><button type="button" id="plus" class="plus-button" aria-label="Open plugins and tools" aria-expanded="false" aria-controls="plugin-menu">+</button>
+          <div id="plugin-menu" class="plugin-menu" hidden><div class="menu-title">Tools in your workspace</div><button type="button" data-example="recall">Memory · available</button><button type="button" data-example="list tasks">Tasks · available</button><button type="button" data-example="list reminders">Reminders · available</button><button type="button" data-example="list documents">Documents · available</button><hr><div class="menu-title">External plugins · Phase 2</div><button type="button" disabled>GitHub · not connected</button><button type="button" disabled>Google Drive · not connected</button><button type="button" disabled>Google Contacts · not connected</button><button type="button" disabled>Cloud computer · planned</button></div></div>
+          <span id="request-status" role="status"></span><button type="submit" id="submit" class="send-button" aria-label="Plan &amp; run" title="Send message">↑</button></div>
+      </form>
+      <p class="composer-note">Offline mode uses explicit commands. External actions require separate authorization.</p>
+    </div>
+  </main>
+  <aside id="activity-panel" class="activity-panel" aria-label="Activity and workspace">
+    <header class="activity-header"><div><strong>Agent activity</strong><small>Live task evidence</small></div><button class="icon-button" id="close-panel" aria-label="Close activity panel">×</button></header>
+    <div class="activity-body">
+      <section class="computer"><div class="computer-bar"><span class="window-dot"></span><span class="window-dot"></span><span class="window-dot"></span><span>Cloud computer</span></div><div class="computer-placeholder"><span class="monitor">▱</span><strong>No computer session</strong><p>Browser and desktop control will be added in phase two.</p><span class="badge planned">Planned</span></div></section>
+      <section class="work-section"><div class="section-label">CURRENT RUN</div><div id="activity-events" class="event-list"><p class="muted">Agent actions will appear here.</p></div></section>
+      <section class="work-section"><div class="section-label">YOUR WORKSPACE</div><details open class="work-card"><summary>Tasks</summary><div id="tasks" class="list"></div></details><details open class="work-card"><summary>Memory</summary><div id="notes" class="list"></div></details><details class="work-card"><summary>Reminders</summary><div id="reminders" class="list"></div><p class="muted">Due reminders appear while the app is open.</p></details><details class="work-card"><summary>Documents &amp; drafts</summary><div id="documents" class="list"></div></details></section>
+    </div>
+  </aside>
+</div><script src="/app.js" defer></script>
+</body></html>

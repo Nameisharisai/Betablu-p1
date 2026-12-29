@@ -10,6 +10,24 @@ BetaBlu is a local-first personal agent prototype inspired by the interaction pa
 
 The visual map separates the tested local agent core from the target product. The goal is a dependable personal assistant, not a claim about proprietary implementation of another assistant.
 
+### Release gate — phase one
+
+**Verified:** 44 automated tests, plus a real Chromium browser acceptance test of this current chat-first interface. The browser exercised the FastAPI service and LangGraph engine, approved and denied actions, checked persisted memory and tasks across reload, saved/read a document, created an unsent email draft, created/acknowledged a reminder, completed a task, calculated 121, and opened the plugin menu and mobile navigation. No JavaScript page errors or mobile horizontal overflow were observed during that test. These checks are not a guarantee of zero bugs.
+
+The interface has three regions: recent tasks on the left; conversation, approval cards and composer in the center; agent activity, cloud-computer placeholder and workspace on the right. External plugin controls are explicitly disabled while phase two is unimplemented.
+
+Repeat the browser test after installing Playwright and Chromium:
+
+```sh
+python -m pip install -r requirements.txt playwright==1.62.0
+python -m playwright install chromium
+python scripts/browser_smoke.py
+```
+
+Optional `BETABLU_CHROMIUM` points to a compatible installed Chromium binary. The test uses an isolated temporary database and local FastAPI server, not real account credentials. CI is configured to run the test; a passing remote CI run is not claimed until observed.
+
+**Phase two (deferred until the foundation is accepted):** MCP authorization and external connectors, realtime voice, actual browser/computer workers, hosted authentication and deployment.
+
 ### Voice-call architecture (planned)
 
 - Browser microphone capture with explicit Start Call, Mute and End Call controls.
