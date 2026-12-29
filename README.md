@@ -12,7 +12,7 @@ The visual map separates the tested local agent core from the target product. Th
 
 ### Release gate — phase one
 
-**Verified:** 44 automated tests, plus a real Chromium browser acceptance test of this current chat-first interface. The browser exercised the FastAPI service and LangGraph engine, approved and denied actions, checked persisted memory and tasks across reload, saved/read a document, created an unsent email draft, created/acknowledged a reminder, completed a task, calculated 121, and opened the plugin menu and mobile navigation. No JavaScript page errors or mobile horizontal overflow were observed during that test. These checks are not a guarantee of zero bugs.
+**Verified:** 54 automated tests, plus a real Chromium browser acceptance test of this current chat-first interface. The browser exercised the FastAPI service and LangGraph engine, approved and denied actions, checked persisted memory and tasks across reload, saved/read a document, created an unsent email draft, created/acknowledged a reminder, completed a task, calculated 121, and opened the plugin menu and mobile navigation. No JavaScript page errors or mobile horizontal overflow were observed during that test. These checks are not a guarantee of zero bugs.
 
 The interface has three regions: recent tasks on the left; conversation, approval cards and composer in the center; agent activity, cloud-computer placeholder and workspace on the right. External plugin controls are explicitly disabled while phase two is unimplemented.
 
@@ -102,7 +102,32 @@ ack reminder 1
 
 Every state change pauses for human approval. For a new task or reminder, use the ID returned by execution. Results are never fabricated.
 
-### Optional natural-language planning
+## Optional conversational AI brain (phase-one model integration)
+
+BetaBlu no longer has to rely on a fixed offline command plan. Configure a model that supports the OpenAI-compatible Chat Completions tool-call protocol. The model can directly answer conversational requests, propose a tool, inspect its verified output, then choose another tool or final answer. The existing LangGraph approval/execution engine remains authoritative.
+
+```text
+Natural-language message → reasoning model → tool proposal
+         ↑                                  │
+         └──── verified output ◄── policy + LangGraph execution
+                              └── human consent before writes
+                       → final conversational response
+```
+
+**Recommended free-tier experiment:** Groq's hosted OpenAI open-weight `openai/gpt-oss-20b`, if your account has free-plan access. It supports tool calling; check [model docs](https://console.groq.com/docs/model/openai/gpt-oss-20b) and [current free-plan quotas](https://console.groq.com/docs/rate-limits). There is no automatic upgrade or billing. Local Ollama with a tool-capable model and a compatible endpoint is another option; models and compute are installed separately. A paid OpenAI model can be configured later at `https://api.openai.com/v1/chat/completions`.
+
+Set environment variables locally (never put keys in source or chat):
+
+- `BETABLU_BRAIN_ENABLED=1`
+- `BETABLU_BRAIN_URL=https://api.groq.com/openai/v1/chat/completions` (or a compatible endpoint)
+- `BETABLU_BRAIN_MODEL=openai/gpt-oss-20b` (or an available tool-capable model)
+- `BETABLU_BRAIN_KEY`: your provider API key, if required.
+
+Then start `python -m betablu`. The UI shows **AI reasoning**. Ordinary questions can receive conversational responses; actual tools are invoked only under the application policy. No credentials are included in this repository. If you use hosted inference, your message and approved or read tool results will be transmitted to that provider. A per-run budget limits calls and payload size; approval tokens and API keys are not sent in the prompt. No automatic retries of failed model requests. Each request is its own saved agent run; memory is accessible through tools, not an unbounded replay of all chats.
+
+**Verified:** provider transport contract, dynamic tool choice based on the actual previous result, rejection of unapproved tools, one-time approval/denial, persisted resume, bounded loop and FastAPI endpoint with test doubles. No real provider account or paid call was used. Live integration verification requires a separately authorized key or local model server. No claim is made about a proprietary assistant's internal model or routing.
+
+### Optional fixed-plan mode (legacy experimental)
 
 If you have an existing compatible chat-completions provider or local LLM server, set these environment variables **locally** before launch:
 

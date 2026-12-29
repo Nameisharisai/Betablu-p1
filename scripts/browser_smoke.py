@@ -38,7 +38,7 @@ def main():
                 errors=[]
                 page.on("pageerror",lambda e:errors.append(str(e)))
                 page.goto(f"http://127.0.0.1:{port}/",wait_until="domcontentloaded")
-                expect(page.locator("#mode")).to_have_text("Offline planner")
+                expect(page.locator("#mode")).to_have_text("Local fallback")
                 page.get_by_role("button",name="Plan interview",exact=True).click()
                 page.get_by_role("button",name="Plan & run",exact=True).click()
                 expect(page.get_by_role("button",name="Approve once")).to_be_visible()

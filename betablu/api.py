@@ -6,6 +6,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, FileResponse
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt
 from .agent import Agent
+from .brain import make_agent
 
 class RunRequest(BaseModel):
     model_config=ConfigDict(extra="forbid")
@@ -20,7 +21,7 @@ class DecisionRequest(BaseModel):
 STATIC=Path(__file__).with_name("static")
 def create_app(agent=None, port=8765):
     # Single-user local only. Do not expose via a public proxy.
-    agent=agent or Agent(os.getenv("BETABLU_DB","data/workspace.db"))
+    agent=agent or make_agent(os.getenv("BETABLU_DB","data/workspace.db"))
     token=secrets.token_urlsafe(32)
     host=f"127.0.0.1:{port}"
     app=FastAPI(title="BetaBlu Agent API",version="0.2.0",docs_url=None,redoc_url=None,openapi_url="/api/openapi.json")
@@ -69,4 +70,4 @@ def main():
     p.add_argument("--port",type=int,default=8765)
     p.add_argument("--db",default=os.getenv("BETABLU_DB","data/workspace.db"))
     args=p.parse_args()
-    uvicorn.run(create_app(Agent(args.db),args.port),host="127.0.0.1",port=args.port,access_log=False)
+    uvicorn.run(create_app(make_agent(args.db),args.port),host="127.0.0.1",port=args.port,access_log=False)

@@ -34,7 +34,8 @@ const examples=[
 ];
 for(const [title,value] of examples)$("examples").append(button(title,()=>fill(typeof value==="function"?value():value)));
 async function refresh(){
- const s=await api("/api/state");$("mode").textContent=s.mode==="model"?"Model planner":"Offline planner";
+ const s=await api("/api/state");$("mode").textContent=s.mode==="reasoning"?"AI reasoning":s.mode==="model"?"Model planner":"Local fallback";
+ $("composer-note").textContent=s.mode==="reasoning"?"AI reasoning enabled. Consequential actions require approval.":"Local fallback: use the suggested commands, or configure an AI model for conversation.";
  const fields={tasks:s.tasks,notes:s.notes,reminders:s.reminders,documents:s.documents,history:s.runs};
  for(const [id,items] of Object.entries(fields)){
   const root=$(id);root.replaceChildren();
@@ -57,11 +58,13 @@ function render(run){
  const finished=run.status==="finished";
  const failed=run.steps.some(s=>s.status==="failed"),denied=run.steps.some(s=>s.status==="denied");
  const summary=finished?(failed?"I finished the run, but one or more actions failed.":denied?"I respected your decision and did not perform the denied action.":"Done. Here are the verified results."):"I have a plan. Please review and approve the action before I continue.";
- body.append(el("p",summary),el("span",finished?"Finished":"Needs approval","badge"));
+ const final=run.steps.at(-1);const direct=final?.tool==="answer"&&final.status==="done"&&final.result?.text;
+ body.append(el("p",direct?final.result.text:summary),el("span",finished?"Finished":"Needs approval","badge"));
  const events=$("activity-events");events.replaceChildren();
  for(const e of run.events){const row=el("div",undefined,"event");row.append(el("strong",e.event.replaceAll("_"," ")),el("time",new Date(e.created).toLocaleTimeString()),el("div",e.detail.tool?e.detail.tool.replaceAll("_"," "):"Run "+(e.position!==null?"step "+e.position:"created")));events.append(row);}
 
  for(const step of run.steps){
+  if(direct && step===final)continue;
   const card=el("article",undefined,"step "+step.status);
   const title=el("h3",`Step ${step.position} · ${step.tool.replaceAll("_"," ")}`);title.append(el("span",step.status,"badge"));card.append(title);
   for(const [key,value] of Object.entries(step.args))card.append(el("div",key.replaceAll("_"," ")+": "+(typeof value==="object"?JSON.stringify(value):String(value)),"step-detail"));
@@ -69,6 +72,7 @@ function render(run){
    let output;
    if(Array.isArray(step.result))output=step.result.length?step.result.map(item=>item.title||item.text||JSON.stringify(item)).join("\n"):"No records found.";
    else if(step.result.error)output=step.result.error;
+   else if(step.result.text!==undefined)output=step.result.text;
    else if(step.result.answer!==undefined)output="Answer: "+step.result.answer;
    else if(step.result.saved_note)output="Saved memory #"+step.result.saved_note;
    else if(step.result.task_id)output="Task created (#"+step.result.task_id+")";
@@ -83,8 +87,8 @@ function render(run){
    const actions=el("div",undefined,"actions");actions.append(el("span","Review the exact arguments before approving.","muted"));
    const decide=async approve=>{
     if(busy)return;busy=true;for(const b of actions.querySelectorAll("button"))b.disabled=true;
-    try{render(await api("/api/decision",{run_id:run.id,position:step.position,token:step.approval,approve}));await refresh();}
-    catch(e){showError(e);try{render(await api("/api/runs/"+run.id));}catch{}}
+    try{const updated=await api("/api/decision",{run_id:run.id,position:step.position,token:step.approval,approve});await refresh();busy=false;render(updated);}
+    catch(e){showError(e);try{const updated=await api("/api/runs/"+run.id);busy=false;render(updated);}catch{}}
     finally{busy=false;}
    };
    actions.append(button("Approve once",()=>decide(true),""),button("Deny",()=>decide(false),"deny"));card.append(actions);
@@ -95,7 +99,7 @@ function render(run){
 }
 $("ask").addEventListener("submit",async event=>{
  event.preventDefault();if(busy)return;busy=true;$("submit").disabled=true;$("request-status").textContent="Planning…";
- try{render(await api("/api/runs",{request:$("request").value})); $("request-status").textContent="";$("request").value="";$("request-status").className="muted";await refresh();}
+ try{const updated=await api("/api/runs",{request:$("request").value});$("request-status").textContent="";$("request").value="";$("request-status").className="muted";await refresh();busy=false;render(updated);}
  catch(err){showError(err);}finally{busy=false;$("submit").disabled=false;}
 });
 (async()=>{try{const session=await api("/api/session");token=session.token;await refresh();setInterval(()=>{if(!busy)refresh().catch(()=>{});},15000);}catch(e){showError(e);}})();
