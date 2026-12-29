@@ -7,6 +7,8 @@ from fastapi.responses import JSONResponse, FileResponse
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt
 from .agent import Agent
 from .brain import make_agent
+# Load LangGraph before serving requests to avoid a slow first invocation.
+from .graph import make_graph  # noqa: F401
 
 class RunRequest(BaseModel):
     model_config=ConfigDict(extra="forbid")

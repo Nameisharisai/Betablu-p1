@@ -51,6 +51,9 @@ class ChatBrain:
         if u.username or u.password or u.query or u.fragment:
             raise ValueError("Invalid brain endpoint")
         self.url,self.model,self.key,self.opener=url,model,key,opener
+        self.openrouter=u.hostname in {"openrouter.ai","www.openrouter.ai"}
+        if self.openrouter and not (model.endswith(":free") or model=="openrouter/free"):
+            raise ValueError("OpenRouter is restricted to free model IDs in this release")
     @classmethod
     def from_env(cls):
         if os.getenv("BETABLU_BRAIN_ENABLED")!="1":return None
@@ -60,6 +63,10 @@ class ChatBrain:
         if self.key:headers["Authorization"]="Bearer "+self.key
         payload={"model":self.model,"messages":[{"role":"system","content":SYSTEM+" Current UTC: "+now()}]+messages,
                  "tools":specs,"tool_choice":"auto","parallel_tool_calls":False,"max_completion_tokens":1500}
+        if self.openrouter:
+            # Restrict prompt/completion/request price to zero and require tool parameters.
+            payload["provider"]={"max_price":{"prompt":0,"completion":0,"request":0},"require_parameters":True}
+            payload["models"]=[self.model]
         req=urllib.request.Request(self.url,data=encoded(payload).encode(),headers=headers,method="POST")
         class NoRedirect(urllib.request.HTTPRedirectHandler):
             def redirect_request(self,*args,**kwargs):return None

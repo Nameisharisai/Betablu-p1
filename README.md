@@ -12,7 +12,7 @@ The visual map separates the tested local agent core from the target product. Th
 
 ### Release gate — phase one
 
-**Verified:** 54 automated tests, plus a real Chromium browser acceptance test of this current chat-first interface. The browser exercised the FastAPI service and LangGraph engine, approved and denied actions, checked persisted memory and tasks across reload, saved/read a document, created an unsent email draft, created/acknowledged a reminder, completed a task, calculated 121, and opened the plugin menu and mobile navigation. No JavaScript page errors or mobile horizontal overflow were observed during that test. These checks are not a guarantee of zero bugs.
+**Verified:** 56 automated tests, plus a real Chromium browser acceptance test of this current chat-first interface. The browser exercised the FastAPI service and LangGraph engine, approved and denied actions, checked persisted memory and tasks across reload, saved/read a document, created an unsent email draft, created/acknowledged a reminder, completed a task, calculated 121, and opened the plugin menu and mobile navigation. No JavaScript page errors or mobile horizontal overflow were observed during that test. These checks are not a guarantee of zero bugs.
 
 The interface has three regions: recent tasks on the left; conversation, approval cards and composer in the center; agent activity, cloud-computer placeholder and workspace on the right. External plugin controls are explicitly disabled while phase two is unimplemented.
 
@@ -114,7 +114,17 @@ Natural-language message → reasoning model → tool proposal
                        → final conversational response
 ```
 
-**Recommended free-tier experiment:** Groq's hosted OpenAI open-weight `openai/gpt-oss-20b`, if your account has free-plan access. It supports tool calling; check [model docs](https://console.groq.com/docs/model/openai/gpt-oss-20b) and [current free-plan quotas](https://console.groq.com/docs/rate-limits). There is no automatic upgrade or billing. Local Ollama with a tool-capable model and a compatible endpoint is another option; models and compute are installed separately. A paid OpenAI model can be configured later at `https://api.openai.com/v1/chat/completions`.
+**OpenRouter free-only startup (preferred for this version):**
+
+Create an API key at [OpenRouter API keys](https://openrouter.ai/settings/keys). Do not enable billing or paste the key into chat/source. From the activated Python environment, run:
+
+```sh
+python -m betablu.openrouter
+```
+
+Enter the key in the hidden terminal prompt. The default is `openai/gpt-oss-20b:free`; only explicitly free OpenRouter model IDs are accepted. Routing is constrained to zero prompt, completion and per-request price with required tool parameters, and the request never includes a paid fallback. OpenRouter imposes free usage caps and may be unavailable; errors fail closed. Live tool-calling quality is still unverified without an authorized account. [Free variant docs](https://openrouter.ai/docs/guides/routing/model-variants/free).
+
+**Alternative free-tier experiment:** Groq's hosted OpenAI open-weight `openai/gpt-oss-20b`, if your account has free-plan access. It supports tool calling; check [model docs](https://console.groq.com/docs/model/openai/gpt-oss-20b) and [current free-plan quotas](https://console.groq.com/docs/rate-limits). There is no automatic upgrade or billing. Local Ollama with a tool-capable model and a compatible endpoint is another option; models and compute are installed separately. A paid OpenAI model can be configured later at `https://api.openai.com/v1/chat/completions`.
 
 Set environment variables locally (never put keys in source or chat):
 

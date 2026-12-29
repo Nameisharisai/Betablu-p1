@@ -82,3 +82,21 @@ class BrainTests(unittest.TestCase):
         self.assertNotIn("demo-key",json.dumps(observed[0][1]))
     def test_default_no_remote_memory_tools(self):
         self.assertFalse(any(x["function"]["name"].startswith("supermemory") for x in tool_schema(False)))
+
+    def test_openrouter_rejects_paid_model(self):
+        with self.assertRaises(ValueError):
+            ChatBrain("https://openrouter.ai/api/v1/chat/completions","openai/gpt-oss-20b","key")
+    def test_openrouter_free_only_request(self):
+        captured=[]
+        class Response:
+            def __enter__(self):return self
+            def __exit__(self,*args):return False
+            def read(self,n):return b'{"choices":[{"finish_reason":"stop","message":{"content":"Hello"}}]}'
+        class Opener:
+            def open(self,req,timeout):
+                captured.append(json.loads(req.data));return Response()
+        provider=ChatBrain("https://openrouter.ai/api/v1/chat/completions","openai/gpt-oss-20b:free","example-key",opener=Opener())
+        answer=provider.next([{"role":"user","content":"hello"}],tool_schema())
+        self.assertEqual(answer["text"],"Hello")
+        self.assertEqual(captured[0]["provider"]["max_price"],{"prompt":0,"completion":0,"request":0})
+        self.assertEqual(captured[0]["models"],["openai/gpt-oss-20b:free"])

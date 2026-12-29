@@ -11,6 +11,7 @@ import time
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from playwright.sync_api import sync_playwright, expect
+expect.set_options(timeout=30000)
 import uvicorn
 from betablu.agent import Agent
 from betablu.api import create_app
@@ -59,10 +60,14 @@ def main():
                 expect(page.locator("#run")).to_contain_text("121")
                 # Every basic tool via the interactive chat surface.
                 def request(text,approve=False):
+                    expect(page.locator("#request")).to_be_enabled()
                     page.locator("#request").fill(text)
                     page.get_by_role("button",name="Plan & run",exact=True).click()
+                    # Do not mistake a previous run's Finished badge for the new run.
+                    expect(page.locator("#run .user-message")).to_have_text(text)
                     if approve: page.get_by_role("button",name="Approve once").click()
                     expect(page.locator("#run")).to_contain_text("Finished")
+                    expect(page.locator("#request")).to_be_enabled()
                 request("save document Interview checklist | Prepare answers and examples",True)
                 expect(page.locator("#documents")).to_contain_text("Interview checklist")
                 request("read document Interview checklist")

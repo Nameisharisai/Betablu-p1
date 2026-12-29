@@ -22,7 +22,7 @@ async function api(path,data){
   return result;
 }
 function showError(e){$("request-status").textContent=e.message;$("request-status").className="error";}
-function fill(text){$("request").value=text;$("request").focus();}
+function fill(text){if($("request").disabled)return;$("request").value=text;$("request").focus();}
 function button(text,click,cls="secondary"){const b=el("button",text,cls);b.type="button";b.addEventListener("click",click);return b;}
 const examples=[
  ["Plan interview","add task Prepare for my Google interview\nremember I prefer English practice\nlist tasks"],
@@ -98,8 +98,8 @@ function render(run){
  const details=el("details");details.append(el("summary","Audit events ("+run.events.length+")"),el("pre",JSON.stringify(run.events,null,2)));body.append(details);
 }
 $("ask").addEventListener("submit",async event=>{
- event.preventDefault();if(busy)return;busy=true;$("submit").disabled=true;$("request-status").textContent="Planning…";
- try{const updated=await api("/api/runs",{request:$("request").value});$("request-status").textContent="";$("request").value="";$("request-status").className="muted";await refresh();busy=false;render(updated);}
- catch(err){showError(err);}finally{busy=false;$("submit").disabled=false;}
+ event.preventDefault();if(busy)return;const submitted=$("request").value;if(!submitted.trim())return;busy=true;$("submit").disabled=true;$("request").disabled=true;$("request-status").textContent="Thinking…";
+ try{const updated=await api("/api/runs",{request:submitted});$("request-status").textContent="";if($("request").value===submitted)$("request").value="";$("request-status").className="muted";await refresh();busy=false;render(updated);}
+ catch(err){showError(err);}finally{busy=false;$("submit").disabled=false;$("request").disabled=false;}
 });
 (async()=>{try{const session=await api("/api/session");token=session.token;await refresh();setInterval(()=>{if(!busy)refresh().catch(()=>{});},15000);}catch(e){showError(e);}})();

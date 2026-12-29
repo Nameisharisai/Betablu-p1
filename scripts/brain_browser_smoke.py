@@ -10,6 +10,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from playwright.sync_api import sync_playwright, expect
+expect.set_options(timeout=30000)
 import uvicorn
 from betablu.api import create_app
 from betablu.brain import BrainAgent, ChatBrain
