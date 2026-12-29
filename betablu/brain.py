@@ -67,6 +67,13 @@ class ChatBrain:
             # Restrict prompt/completion/request price to zero and require tool parameters.
             payload["provider"]={"max_price":{"prompt":0,"completion":0,"request":0},"require_parameters":True}
             payload["models"]=[self.model]
+            # Free endpoints may not accept OpenAI-specific parallel/max-completion parameters.
+            # The parser below independently enforces one validated tool call per response.
+            payload.pop("parallel_tool_calls",None)
+            payload.pop("max_completion_tokens",None)
+            payload["max_tokens"]=4096
+            if self.model.startswith("z-ai/glm-"):
+                payload["reasoning"]={"effort":"low"}
         req=urllib.request.Request(self.url,data=encoded(payload).encode(),headers=headers,method="POST")
         class NoRedirect(urllib.request.HTTPRedirectHandler):
             def redirect_request(self,*args,**kwargs):return None
